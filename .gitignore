@@ -1,0 +1,31 @@
+# dipendenze (si installano con: npm install)
+node_modules/
+
+# file generati (si rifanno con: npm run build, npm run artifact, npm run prova*)
+design/schermate/schermate.html
+design/schermate/pubblica/
+design/schermate/prove/
+
+# lavoro di ricostruzione 3D: resta sul Mac di Luca, non serve per costruire il sito
+design/tastiera/.img2threejs/
+design/tastiera/analisi/
+design/tastiera/render/
+design/tastiera/glb/
+design/tastiera/standalone/
+design/tastiera/dist/
+design/tastiera/anteprima.html
+design/tastiera/tastiera-mouse-3d.html
+design/tastiera/tastiera-mouse-4k.png
+design/tastiera/assessment.json
+design/tastiera/tools/*
+!design/tastiera/tools/build_spec.py
+!design/tastiera/tools/export_data.py
+!design/tastiera/tools/cdp.mjs
+
+# file locali e segreti (mai su GitHub)
+.env
+.env.*
+.mcp.json
+.claude/settings.local.json
+.DS_Store
+*.icloud

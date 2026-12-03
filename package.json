@@ -1,0 +1,21 @@
+{
+  "name": "dudo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prima bozza del sito DuDo: intro del logo, mouse e tastiera 3D che si aprono scorrendo, linea arancione.",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "node design/schermate/strumenti/costruisci.mjs",
+    "anteprima": "node design/schermate/strumenti/server.mjs 8790",
+    "prova": "node design/schermate/strumenti/prova.mjs",
+    "prova:intro": "node design/schermate/strumenti/prova-intro.mjs",
+    "prova:linea": "node design/schermate/strumenti/prova-linea.mjs",
+    "artifact": "node design/schermate/strumenti/per-artifact.mjs"
+  },
+  "devDependencies": {
+    "rolldown": "1.2.19"
+  }
+}

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Schermate: mouse e tastiera esplosi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&display=swap">
+<style>
+  /* Prova delle schermate (2026-12-02, seconda versione).
+     Schermata 0: titolo. Schermate 1-2: testi a sinistra che scorrono, mouse a destra. Schermate 3-4:
+     tastiera a sinistra, testi a destra. L'oggetto entra e esce insieme ai testi; tra il centro della
+     prima e il centro della seconda schermata della coppia resta fermo a metà schermo (sticky): esplode
+     fino al punto di mezzo e si ricompone quando arriva al centro la seconda.
+     Fondo bianco (scelta di Luca). Colori presi dai modelli: titoli antracite come il case, testo grafite come il
+     fianco del mouse, grigio dei modificatori per le note, arancione di Esc/Invio/rotella come accento.
+     Carattere: Saira, che richiama il logo DuDo (pance quadrate con angoli arrotondati, pieno nei
+     grassetti), con ripiego di sistema. Schermata 0: l'intro del logo (file intro-lettere-piene.html di
+     Luca) su fondo bianco con il logo scuro; frase e pulsanti in arancione; parte a ogni ingresso.
+     Linea arancione continua (sorgenti/linea.js): comincia col trattino dell'intro, si ferma sopra ogni
+     titolo esattamente a metà e riprende sotto il testo; per questo i testi sono centrati. */
+  :root {
+    --fondo: #ffffff;
+    --antracite: #232427;
+    --grafite: #46474b;
+    --grigio: #5e6066;
+    --arancio: #f07f35;
+    --arancio-testo: #d95f19; /* più scuro: si legge meglio sul fondo bianco (titoli, frase, pulsanti) */
+    --carattere: "Saira", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --schermo: 100vh;
+  }
+  @supports (height: 100svh) { :root { --schermo: 100svh; } }
+  * { box-sizing: border-box; }
+  html { background: var(--fondo); }
+  body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--grafite);
+    font: 400 17px/1.6 var(--carattere);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---------- schermata 0: intro del logo DuDo (animazioni del file di Luca, logo scuro, frase e pulsanti arancioni) */
+  .intro {
+    position: relative;
+    width: 100%;
+    height: var(--schermo);
+    min-height: 560px;
+    overflow: hidden;
+    background: var(--fondo);
+    color: var(--antracite);
+    container-type: size;
+  }
+  .intro .scena { position: absolute; inset: 0; --u: min(calc(100cqw / 60), calc(100cqh / 36)); }
+  .intro .piano-logo {
+    position: absolute;
+    left: 50%;
+    top: calc(50% - var(--u));
+    width: calc(var(--u) * 63);
+    height: calc(var(--u) * 34);
+    margin-left: calc(var(--u) * -31.5);
+    margin-top: calc(var(--u) * -17);
+    perspective: 1000px;
+  }
+  .intro .piano-logo > .a { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .intro svg.logo-grande { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  /* finestre che nascondono le scritte prima che salgano: flex, quindi alte esattamente quanto il
+     contenuto (con inline-block la riga aggiungeva lo spazio delle discendenti e il bordo alto della
+     doppia D restava visibile come una linea scura) */
+  .intro .finestra { display: inline-flex; overflow: hidden; vertical-align: bottom; }
+  .intro .finestra > .a { display: block; }
+  .intro nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    padding: 20px clamp(20px, 4vw, 48px);
+  }
+  .intro nav .voci { display: flex; gap: clamp(16px, 3vw, 40px); flex-wrap: wrap; }
+  .intro nav a { color: var(--arancio-testo); text-decoration: none; font-size: 15px; font-weight: 500; letter-spacing: .01em; padding: 12px 0; display: inline-block; }
+  .intro nav a:hover { text-decoration: underline; }
+  .intro nav a.marchio { padding: 9px 0; color: var(--antracite); }
+  .intro .frase { position: absolute; left: 0; right: 0; top: calc(50% + var(--u) * 7.5); display: flex; justify-content: center; padding: 0 24px; }
+  .intro .frase .finestra { max-width: 640px; }
+  .intro .frase p { margin: 0; font-size: clamp(16px, 1.6vw, 22px); line-height: 1.4; text-align: center; color: var(--arancio-testo); }
+  .intro .scorri { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  /* il trattino: è l'inizio della linea arancione che attraversa il sito */
+  .intro .scorri .linea { width: 2px; height: 36px; background: var(--arancio-testo); transform-origin: top; }
+  .intro .rivedi { position: absolute; left: clamp(20px, 4vw, 48px); bottom: 24px; }
+  .intro .rivedi button {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 22px;
+    border: 2px solid var(--arancio-testo);
+    background: var(--fondo);
+    color: var(--arancio-testo);
+    font: 600 13px var(--carattere);
+    letter-spacing: .04em;
+    cursor: pointer;
+  }
+  .intro .rivedi button:focus-visible, .intro nav a:focus-visible { outline: 2px solid var(--antracite); outline-offset: 3px; }
+
+  /* animazioni dell'intro: identiche al file originale (5,5 s, una volta, stato finale tenuto) */
+  .a { animation-duration: 5.5s; animation-iteration-count: 1; animation-fill-mode: both; animation-timing-function: linear; }
+  .u, .o, .dl, .dr { transform-box: fill-box; transform-origin: center; fill: var(--antracite); }
+  .planeA { animation-name: planeA; } .rv { animation-name: rv; } .cue { animation-name: cue; }
+  .dl { animation-name: dl; } .dr { animation-name: dr; transform: translate(23.5px, 0); } .u { animation-name: u; transform: translate(14.5px, 0); } .o { animation-name: o; transform: translate(38px, 0); }
+@keyframes planeA{0%{transform:translateZ(-4200px) rotateX(50deg) rotateZ(-14deg);animation-timing-function:cubic-bezier(.16,1,.3,1)}20%,100%{transform:translateZ(0) rotateX(0deg) rotateZ(0deg)}}
+@keyframes dl{0%,24%{transform:translate(13.000px,0px) rotate(180deg)}24.5%{transform:translate(12.994px,0px) rotate(180deg)}25.0%{transform:translate(12.948px,0px) rotate(180deg)}25.5%{transform:translate(12.825px,0px) rotate(180deg)}26.0%{transform:translate(12.584px,0px) rotate(180deg)}26.5%{transform:translate(12.188px,0px) rotate(180deg)}27.0%{transform:translate(11.596px,0px) rotate(180deg)}27.5%{transform:translate(10.771px,0px) rotate(180deg)}28.0%{transform:translate(9.672px,0px) rotate(180deg)}28.5%{transform:translate(8.261px,0px) rotate(180deg)}29.0%{transform:translate(6.500px,0px) rotate(180deg)}29.5%{transform:translate(4.738px,0px) rotate(180deg)}30.0%{transform:translate(3.328px,0px) rotate(180deg)}30.5%{transform:translate(2.229px,0px) rotate(180deg)}31.0%{transform:translate(1.404px,0px) rotate(180deg)}31.5%{transform:translate(0.812px,0px) rotate(180deg)}32.0%{transform:translate(0.416px,0px) rotate(180deg)}32.5%{transform:translate(0.175px,0px) rotate(180deg)}33.0%{transform:translate(0.052px,0px) rotate(180deg)}33.5%{transform:translate(0.007px,0px) rotate(180deg)}34.0%{transform:translate(0.000px,0px) rotate(180deg)}34.5%{transform:translate(0px,0px) rotate(180.00deg)}35.0%{transform:translate(0px,0px) rotate(180.00deg)}35.5%{transform:translate(0px,0px) rotate(180.37deg)}36.0%{transform:translate(0px,0px) rotate(181.27deg)}36.5%{transform:translate(0px,0px) rotate(182.35deg)}37.0%{transform:translate(0px,0px) rotate(183.30deg)}37.5%{transform:translate(0px,0px) rotate(183.78deg)}38.0%{transform:translate(0px,0px) rotate(183.46deg)}38.5%{transform:translate(0px,0px) rotate(182.01deg)}39.0%{transform:translate(0px,0px) rotate(179.10deg)}39.5%{transform:translate(0px,0px) rotate(174.39deg)}40.0%{transform:translate(0px,0px) rotate(167.57deg)}40.5%{transform:translate(0px,0px) rotate(158.28deg)}41.0%{transform:translate(0px,0px) rotate(146.22deg)}41.5%{transform:translate(0px,0px) rotate(131.04deg)}42.0%{transform:translate(0px,0px) rotate(112.41deg)}42.5%{transform:translate(0px,0px) rotate(90.00deg)}43.0%{transform:translate(0px,0px) rotate(67.59deg)}43.5%{transform:translate(0px,0px) rotate(48.96deg)}44.0%{transform:translate(0px,0px) rotate(33.78deg)}44.5%{transform:translate(0px,0px) rotate(21.72deg)}45.0%{transform:translate(0px,0px) rotate(12.43deg)}45.5%{transform:translate(0px,0px) rotate(5.61deg)}46.0%{transform:translate(0px,0px) rotate(0.90deg)}46.5%{transform:translate(0px,0px) rotate(-2.01deg)}47.0%{transform:translate(0px,0px) rotate(-3.46deg)}47.5%{transform:translate(0px,0px) rotate(-3.78deg)}48.0%{transform:translate(0px,0px) rotate(-3.30deg)}48.5%{transform:translate(0px,0px) rotate(-2.35deg)}49.0%{transform:translate(0px,0px) rotate(-1.27deg)}49.5%{transform:translate(0px,0px) rotate(-0.37deg)}50%,100%{transform:translate(0px,0px) rotate(0.00deg)}}
+@keyframes dr{0%,24%{transform:translate(22.000px,0px)}24.5%{transform:translate(21.986px,0px)}25.0%{transform:translate(21.955px,0px)}25.5%{transform:translate(21.919px,0px)}26.0%{transform:translate(21.894px,0px)}26.5%{transform:translate(21.894px,0px)}27.0%{transform:translate(21.931px,0px)}27.5%{transform:translate(22.022px,0px)}28.0%{transform:translate(22.179px,0px)}28.5%{transform:translate(22.417px,0px)}29.0%{transform:translate(22.750px,0px)}29.5%{transform:translate(23.083px,0px)}30.0%{transform:translate(23.321px,0px)}30.5%{transform:translate(23.478px,0px)}31.0%{transform:translate(23.569px,0px)}31.5%{transform:translate(23.606px,0px)}32.0%{transform:translate(23.606px,0px)}32.5%{transform:translate(23.581px,0px)}33.0%{transform:translate(23.545px,0px)}33.5%{transform:translate(23.514px,0px)}34%,100%{transform:translate(23.500px,0px)}}
+@keyframes u{0%,35%{transform:translate(14.5px,12.500px)}35.5%{transform:translate(14.5px,12.526px)}36.0%{transform:translate(14.5px,12.588px)}36.5%{transform:translate(14.5px,12.663px)}37.0%{transform:translate(14.5px,12.729px)}37.5%{transform:translate(14.5px,12.763px)}38.0%{transform:translate(14.5px,12.740px)}38.5%{transform:translate(14.5px,12.640px)}39.0%{transform:translate(14.5px,12.437px)}39.5%{transform:translate(14.5px,12.111px)}40.0%{transform:translate(14.5px,11.637px)}40.5%{transform:translate(14.5px,10.992px)}41.0%{transform:translate(14.5px,10.154px)}41.5%{transform:translate(14.5px,9.100px)}42.0%{transform:translate(14.5px,7.806px)}42.5%{transform:translate(14.5px,6.250px)}43.0%{transform:translate(14.5px,4.694px)}43.5%{transform:translate(14.5px,3.400px)}44.0%{transform:translate(14.5px,2.346px)}44.5%{transform:translate(14.5px,1.508px)}45.0%{transform:translate(14.5px,0.863px)}45.5%{transform:translate(14.5px,0.389px)}46.0%{transform:translate(14.5px,0.063px)}46.5%{transform:translate(14.5px,-0.140px)}47.0%{transform:translate(14.5px,-0.240px)}47.5%{transform:translate(14.5px,-0.263px)}48.0%{transform:translate(14.5px,-0.229px)}48.5%{transform:translate(14.5px,-0.163px)}49.0%{transform:translate(14.5px,-0.088px)}49.5%{transform:translate(14.5px,-0.026px)}50%,100%{transform:translate(14.5px,0.000px)}}
+@keyframes o{0%,48.5%{transform:translate(38px,12.500px)}49.0%{transform:translate(38px,9.802px)}49.5%{transform:translate(38px,7.479px)}50.0%{transform:translate(38px,5.505px)}50.5%{transform:translate(38px,3.854px)}51.0%{transform:translate(38px,2.500px)}51.5%{transform:translate(38px,1.417px)}52.0%{transform:translate(38px,0.577px)}52.5%{transform:translate(38px,-0.044px)}53.0%{transform:translate(38px,-0.474px)}53.5%{transform:translate(38px,-0.738px)}54.0%{transform:translate(38px,-0.863px)}54.5%{transform:translate(38px,-0.875px)}55.0%{transform:translate(38px,-0.800px)}55.5%{transform:translate(38px,-0.665px)}56.0%{transform:translate(38px,-0.496px)}56.5%{transform:translate(38px,-0.318px)}57.0%{transform:translate(38px,-0.159px)}57.5%{transform:translate(38px,-0.044px)}58%,100%{transform:translate(38px,0.000px)}}
+@keyframes rv{0%,61%{transform:translateY(110%);animation-timing-function:cubic-bezier(.16,1,.3,1)}80%,100%{transform:translateY(0)}}
+@keyframes cue{0%,71%{transform:scaleY(0);animation-timing-function:cubic-bezier(.16,1,.3,1)}90%,100%{transform:scaleY(1)}}
+
+  /* ---------- coppie: due schermate di testo accanto a un oggetto che le accompagna */
+  .coppia {
+    display: grid;
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    grid-template-areas: "testi palco";
+  }
+  .coppia.inversa { grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); grid-template-areas: "palco testi"; }
+  .testi { grid-area: testi; }
+  .colonna-palco { grid-area: palco; position: relative; }
+  /* il palco è alto uno schermo e resta fermo mentre la coppia attraversa lo schermo */
+  .palco-fisso { position: sticky; top: 0; height: var(--schermo); }
+
+  /* testi centrati: la linea arancione si ferma esattamente a metà di ogni titolo e resta dritta
+     fra due titoli della stessa colonna */
+  .blocco {
+    min-height: var(--schermo);
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+    padding: 4rem clamp(1.5rem, 6vw, 7rem);
+  }
+  .coppia .blocco { padding-right: clamp(1rem, 3vw, 3.5rem); }
+  .coppia.inversa .blocco { padding-left: clamp(1rem, 3vw, 3.5rem); padding-right: clamp(1.5rem, 6vw, 7rem); }
+  .blocco > * { max-width: 30rem; }
+
+  h2 {
+    margin: 0 0 1.5rem;
+    color: var(--antracite);
+    font-size: clamp(2.3rem, 1.05rem + 3.1vw, 4.2rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
+  h2 em { font-style: normal; color: var(--arancio-testo); }
+  .descrizione { margin: 0; font-size: clamp(1rem, .92rem + .3vw, 1.125rem); max-width: 34ch; text-wrap: pretty; }
+
+  /* linea arancione (sorgenti/linea.js): coordinate della pagina, sopra tutto ma senza intercettare i clic;
+     livello suo, così disegnandola si ridisegna solo lei */
+  .linea-sito { position: absolute; left: 0; top: 0; width: 100%; z-index: 1; pointer-events: none; overflow: visible; will-change: transform; }
+  .linea-sito path { fill: none; stroke: var(--arancio-testo); stroke-width: 2; stroke-linecap: butt; }
+
+  .palco { position: absolute; inset: 0; overflow: hidden; contain: strict; }
+  .palco canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transition: opacity .6s cubic-bezier(.2, 0, 0, 1);
+  }
+  .palco.pronto canvas { opacity: 1; }
+
+  .seguito {
+    min-height: 70vh;
+    display: grid;
+    place-items: center;
+    color: color-mix(in srgb, var(--grigio) 70%, transparent);
+    font-size: .8125rem;
+    letter-spacing: .04em;
+  }
+
+  /* ---------- telefono (schermo stretto o basso): per ora solo i testi, niente animazioni 3D.
+     La stessa condizione è in main.js (TELEFONO): lì i modelli non si costruiscono nemmeno. */
+  @media (max-width: 760px), (max-height: 520px) {
+    .coppia,
+    .coppia.inversa { grid-template-columns: 1fr; grid-template-areas: "testi"; }
+    .colonna-palco { display: none; }
+    .blocco,
+    .coppia .blocco,
+    .coppia.inversa .blocco { min-height: 80svh; padding: 3.5rem 1.5rem; }
+    h2 { margin-bottom: 1rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .palco canvas { transition: none; }
+    .a { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <!-- schermata 0: intro del logo (dal file intro-lettere-piene.html, fondo bianco, logo scuro) -->
+  <section class="intro" aria-label="DuDo">
+    <div class="scena">
+      <div class="piano-logo">
+        <div class="a planeA">
+          <svg class="logo-grande" xmlns="http://www.w3.org/2000/svg" viewBox="-8 -11 63 34" role="img" aria-label="DuDo"><defs><mask id="cutD" maskUnits="userSpaceOnUse" x="-4" y="-4" width="20" height="22"><rect x="-4" y="-4" width="20" height="22" fill="#fff"/><line x1="7.5" y1="4.5" x2="13.5" y2="-1.5" stroke="#000" stroke-width="0.5"/><line x1="7.5" y1="7.5" x2="13.5" y2="13.5" stroke="#000" stroke-width="0.5"/></mask><mask id="cutU" maskUnits="userSpaceOnUse" x="-4" y="-4" width="20" height="22"><rect x="-4" y="-4" width="20" height="22" fill="#fff"/><line x1="4.6" y1="7.4" x2="-2" y2="14" stroke="#000" stroke-width="0.5"/></mask><mask id="cutO" maskUnits="userSpaceOnUse" x="-4" y="-4" width="20" height="22"><rect x="-4" y="-4" width="20" height="22" fill="#fff"/><line x1="-1.5" y1="13.5" x2="11.5" y2="0.5" stroke="#000" stroke-width="0.5"/></mask><clipPath id="base"><rect x="-8" y="-11" width="63" height="23"/></clipPath></defs><g clip-path="url(#base)"><path class="a u" d="M0.000,3.000L3.000,3.000L3.000,8.000A1,1 0 0 0 4.000,9.000L5.000,9.000A1,1 0 0 0 6.000,8.000L6.000,6.000L9.000,3.000L9.000,8.000A4,4 0 0 1 5.000,12.000L4.000,12.000A4,4 0 0 1 0.000,8.000Z" mask="url(#cutU)"/><path class="a o" d="M0.000,6.000A3,3 0 0 1 3.000,3.000L6.000,3.000A3,3 0 0 1 9.000,6.000L9.000,9.000L6.000,12.000L3.000,12.000A3,3 0 0 1 0.000,9.000ZM3.000,6.750A0.75,0.75 0 0 1 3.750,6.000L5.250,6.000A0.75,0.75 0 0 1 6.000,6.750L6.000,8.200L5.200,9.000L3.750,9.000A0.75,0.75 0 0 1 3.000,8.250Z" fill-rule="evenodd" mask="url(#cutO)"/></g><path class="a dr" d="M0.000,0.000L8.000,0.000A4,4 0 0 1 12.000,4.000L12.000,8.000A4,4 0 0 1 8.000,12.000L3.000,12.000L3.000,3.000ZM6.000,3.000L8.000,3.000A1,1 0 0 1 9.000,4.000L9.000,8.000A1,1 0 0 1 8.000,9.000L6.000,9.000Z" fill-rule="evenodd" mask="url(#cutD)"/><path class="a dl" d="M0.000,0.000L8.000,0.000A4,4 0 0 1 12.000,4.000L12.000,8.000A4,4 0 0 1 8.000,12.000L3.000,12.000L3.000,3.000ZM6.000,3.000L8.000,3.000A1,1 0 0 1 9.000,4.000L9.000,8.000A1,1 0 0 1 8.000,9.000L6.000,9.000Z" fill-rule="evenodd" mask="url(#cutD)"/></svg>
+        </div>
+      </div>
+      <nav aria-label="Principale">
+        <a class="marchio" href="#" aria-label="DuDo, home"><span class="finestra"><span class="a rv" style="animation-delay: 0s"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 12" height="26" aria-hidden="true" style="display: block"><defs><mask id="cutN" maskUnits="userSpaceOnUse" x="-4" y="-4" width="20" height="22"><rect x="-4" y="-4" width="20" height="22" fill="#fff"/><line x1="7.5" y1="4.5" x2="13.5" y2="-1.5" stroke="#000" stroke-width="0.5"/><line x1="7.5" y1="7.5" x2="13.5" y2="13.5" stroke="#000" stroke-width="0.5"/></mask></defs><g fill="currentColor"><path d="M0.000,0.000L8.000,0.000A4,4 0 0 1 12.000,4.000L12.000,8.000A4,4 0 0 1 8.000,12.000L3.000,12.000L3.000,3.000ZM6.000,3.000L8.000,3.000A1,1 0 0 1 9.000,4.000L9.000,8.000A1,1 0 0 1 8.000,9.000L6.000,9.000Z" fill-rule="evenodd" mask="url(#cutN)" transform="rotate(180 6 6)"/><path d="M0.000,0.000L8.000,0.000A4,4 0 0 1 12.000,4.000L12.000,8.000A4,4 0 0 1 8.000,12.000L3.000,12.000L3.000,3.000ZM6.000,3.000L8.000,3.000A1,1 0 0 1 9.000,4.000L9.000,8.000A1,1 0 0 1 8.000,9.000L6.000,9.000Z" fill-rule="evenodd" mask="url(#cutN)" transform="translate(9 0)"/></g></svg></span></span></a>
+        <div class="voci">
+          <span class="finestra"><span class="a rv" style="animation-delay: .08s"><a href="#">[Sezione]</a></span></span>
+          <span class="finestra"><span class="a rv" style="animation-delay: .14s"><a href="#">[Sezione]</a></span></span>
+          <span class="finestra"><span class="a rv" style="animation-delay: .2s"><a href="#">Contatti</a></span></span>
+        </div>
+      </nav>
+      <div class="frase"><span class="finestra"><span class="a rv" style="animation-delay: .12s"><p>Siti fatti bene, dentro e fuori.</p></span></span></div>
+      <div class="scorri" aria-hidden="true"><span class="a cue linea"></span></div>
+      <div class="rivedi"><span class="finestra"><span class="a rv" style="animation-delay: .4s"><button type="button" data-replay>Rivedi l’intro</button></span></span></div>
+    </div>
+  </section>
+  <script>
+    // L'intro si vede a ogni ingresso: la pagina riparte sempre dall'inizio (anche ricaricando a metà
+    // o tornando indietro dalla cronologia), e "Rivedi l'intro" la fa ripartire da zero.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    function rifaiIntro() {
+      var scena = document.querySelector('.intro .scena');
+      scena.replaceWith(scena.cloneNode(true));
+    }
+    addEventListener('pageshow', function (e) {
+      window.scrollTo(0, 0);
+      if (e.persisted) rifaiIntro();
+    });
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-replay]')) rifaiIntro();
+    });
+  </script>
+
+  <!-- schermate 1 e 2: il mouse -->
+  <section class="coppia" id="coppia-mouse" aria-label="Dettagli">
+    <div class="testi">
+      <article class="blocco" aria-labelledby="titolo-1">
+        <h2 id="titolo-1">Ogni dettaglio, <em>al suo posto.</em></h2>
+        <p class="descrizione">Da fuori un sito deve sembrare semplice, come un buon mouse in mano. Dentro, ogni pezzo ha un compito preciso: lo progettiamo e lo controlliamo uno per uno, perché tutto funzioni senza doverci pensare.</p>
+      </article>
+      <article class="blocco" aria-labelledby="titolo-2">
+        <h2 id="titolo-2">Poi tutto torna <em>semplice.</em></h2>
+        <p class="descrizione">Rimesso insieme, il lavoro non si vede più: restano pagine veloci, chiare e facili da usare, dal telefono come dal computer. È questo che vivono i tuoi clienti, ogni volta che ti cercano.</p>
+      </article>
+    </div>
+    <div class="colonna-palco">
+      <div class="palco-fisso">
+        <div class="palco" id="palco-mouse" role="img" aria-label="Il mouse si apre nei suoi pezzi mentre scorri, poi si ricompone"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- schermate 3 e 4: la tastiera -->
+  <section class="coppia inversa" id="coppia-tastiera" aria-label="Metodo">
+    <div class="colonna-palco">
+      <div class="palco-fisso">
+        <div class="palco" id="palco-tastiera" role="img" aria-label="La tastiera si apre strato per strato mentre scorri, poi si ricompone"></div>
+      </div>
+    </div>
+    <div class="testi">
+      <article class="blocco" aria-labelledby="titolo-3">
+        <h2 id="titolo-3">Costruito <em>strato per strato.</em></h2>
+        <p class="descrizione">Struttura, contenuti, grafica, velocità: li montiamo come gli strati di una tastiera, nell'ordine giusto e senza scorciatoie. Il risultato è solido, piacevole da usare e pronto a crescere con la tua attività.</p>
+      </article>
+      <article class="blocco" aria-labelledby="titolo-4">
+        <h2 id="titolo-4">Fatto per <em>durare.</em></h2>
+        <p class="descrizione">Quando ogni strato è al suo posto, il sito regge il tempo: aggiungere una pagina, un servizio o una lingua diventa un passo semplice, non un nuovo inizio.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="seguito" aria-label="Seguito">
+    <p>Schermata successiva · da definire</p>
+  </section>
+</main>
+<!--APP-->
+</body>
+</html>

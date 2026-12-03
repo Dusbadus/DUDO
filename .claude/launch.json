@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "schermate",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "design/schermate/strumenti/server.mjs",
+        "8790"
+      ],
+      "port": 8790
+    }
+  ]
+}
